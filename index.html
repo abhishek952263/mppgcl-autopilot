@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MPPGCL Auto-Pilot • JE Mechanical</title>
+  <meta name="theme-color" content="#090c18" />
+  <meta name="description" content="Single-Screen Auto-Pilot 90-Day MPPGCL JE Mechanical Study App" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #080b16;
+      --card: #12172b;
+      --card-2: #19203a;
+      --border: rgba(148, 163, 184, 0.2);
+      --gold: #facc15;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --blue: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --pink: #ec4899;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(37, 99, 235, 0.2), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(236, 72, 153, 0.14), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: calc(26px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) 13px 16px;
+    }
+
+    /* ================= TOP AUTO STATUS BAR ================= */
+    .top-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(18, 23, 43, 0.9); border: 1px solid var(--border);
+      border-radius: 16px; padding: 10px 12px; backdrop-filter: blur(10px);
+      margin-bottom: 10px;
+    }
+    .date-phase { min-width: 0; }
+    .dp-main { font-size: 13.5px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .phase-chip {
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16); color: var(--gold); border: 1px solid rgba(250,204,21,0.35);
+    }
+    .dp-sub { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    .live-timer-pill {
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px; padding: 6px 10px; text-align: right; flex-shrink: 0;
+    }
+    .lt-lbl { font-size: 9px; font-weight: 900; color: #6ee7b7; letter-spacing: 0.4px; }
+    .lt-val { font-size: 14.5px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+    /* Install Banner */
+    .install-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, #065f46, #047857);
+      border-radius: 13px; padding: 9px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 700;
+    }
+    .install-bar.show { display: flex; }
+    .install-bar button {
+      background: #fff; color: #065f46; border: none; border-radius: 8px;
+      padding: 6px 12px; font-weight: 900; font-size: 12px; cursor: pointer;
+    }
+
+    /* ================= QUICK TOOLS STRIP (SLIDE-UP SHEETS ON SAME SCREEN) ================= */
+    .quick-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    .q-btn {
+      background: var(--card); border: 1px solid var(--border); color: #e2e8f0;
+      border-radius: 12px; padding: 8px 4px; font-size: 11px; font-weight: 800;
+      cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .q-btn:active { transform: scale(0.97); border-color: var(--gold); }
+    .q-ico { font-size: 16px; }
+    .q-badge { color: var(--gold); font-size: 9.5px; font-weight: 900; }
+
+    /* ================= DAILY HOURS GOAL SELECTOR ================= */
+    .goal-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .goal-title { font-size: 12.5px; font-weight: 900; color: #e2e8f0; }
+    .goal-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 9px; }
+    .g-pill {
+      background: var(--card-2); border: 1.5px solid var(--border); color: #cbd5e1;
+      border-radius: 10px; padding: 7px 4px; font-size: 11.5px; font-weight: 900; cursor: pointer; text-align: center;
+    }
+    .g-pill.active {
+      background: linear-gradient(135deg, #f59e0b, #facc15); color: #080b16; border-color: var(--gold);
+    }
+    .prog-track { height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8, #facc15); transition: width 0.35s; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 5px; }
+
+    /* Guilt-Free Chill Pass Banner */
+    .chill-pass {
+      display: none; background: linear-gradient(135deg, #064e3b, #1e3a8a);
+      border: 1.5px solid #34d399; border-radius: 14px; padding: 11px 13px;
+      margin-bottom: 10px; text-align: center;
+    }
+    .chill-pass.show { display: block; }
+
+    /* ================= DARK HUMOUR AUTO-COACH STRIP ================= */
+    .roast-box {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      border-left: 4px solid var(--pink);
+      border-radius: 14px; padding: 11px 12px; margin-bottom: 11px;
+      position: relative;
+    }
+    .roast-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .roast-lbl { font-size: 10px; font-weight: 900; color: #f472b6; letter-spacing: 0.6px; text-transform: uppercase; }
+    .roast-mini-btn {
+      background: rgba(255,255,255,0.1); border: none; color: #f8fafc;
+      border-radius: 7px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .roast-txt { font-size: 13px; font-weight: 700; line-height: 1.48; color: #f8fafc; }
+
+    /* ================= MAIN SINGLE-SCREEN HERO TOPIC CARD ================= */
+    .hero-card {
+      background: linear-gradient(160deg, #162040 0%, #101528 65%, #181330 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px; padding: 16px 15px 14px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
+      position: relative; overflow: hidden;
+      margin-bottom: 11px;
+      transition: transform 0.2s ease;
+    }
+    .hero-top-tags { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .reason-badge {
+      font-size: 10.5px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4);
+    }
+    .reason-badge.rev { background: rgba(245,158,11,0.22); color: #fde047; border-color: rgba(245,158,11,0.5); }
+    .reason-badge.weak { background: rgba(239,68,68,0.22); color: #fca5a5; border-color: rgba(239,68,68,0.5); }
+    .tier-badge { font-size: 10px; font-weight: 900; color: var(--gold); }
+
+    .hero-subj { font-size: 12px; font-weight: 800; color: #93c5fd; margin-bottom: 3px; }
+    .hero-title { margin: 0 0 10px; font-size: 19px; font-weight: 900; line-height: 1.3; color: #ffffff; }
+
+    .story-preview {
+      background: rgba(8, 11, 22, 0.65); border: 1px solid rgba(148,163,184,0.2);
+      border-left: 3.5px solid var(--gold); border-radius: 0 12px 12px 0;
+      padding: 10px 12px; font-size: 13.5px; line-height: 1.56; color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .story-preview b.st-tag { color: var(--gold); display: block; font-size: 11px; margin-bottom: 3px; letter-spacing: 0.4px; }
+
+    .hero-meme-mini {
+      background: rgba(236, 72, 153, 0.12); border: 1px solid rgba(236, 72, 153, 0.3);
+      border-radius: 12px; padding: 9px 11px; font-size: 12.5px; font-weight: 700;
+      line-height: 1.45; color: #fbcfe8; margin-bottom: 12px;
+    }
+
+    .hero-cta-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .btn-gold {
+      width: 100%; padding: 13px 10px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, #f59e0b, #facc15); color: #080b16;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .btn-audio {
+      width: 100%; padding: 13px 10px; border: 1.5px solid rgba(56,189,248,0.6);
+      border-radius: 13px; background: rgba(14, 165, 233, 0.18); color: #e0f2fe;
+      font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .btn-audio.playing { background: #dc2626; border-color: #f87171; color: #fff; }
+
+    .nav-slide-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .slide-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: #e2e8f0;
+      padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .slide-btn:disabled { opacity: 0.35; }
+    .slide-mid { font-size: 11px; color: var(--muted); font-weight: 800; text-align: center; }
+
+    /* Auto-Pilot Forecast Footer Card */
+    .forecast-strip {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 11.5px; color: #cbd5e1;
+    }
+    .lazy-btn {
+      background: rgba(168, 85, 247, 0.2); border: 1px solid rgba(168,85,247,0.5);
+      color: #e9d5ff; border-radius: 9px; padding: 7px 10px; font-size: 11px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ================= SLIDE-UP SHEET (STORY READER, SYLLABUS, MISTAKES, MOCK) ================= */
+    .sheet-bg {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px);
+      flex-direction: column; justify-content: flex-end;
+    }
+    .sheet-bg.show { display: flex; }
+
+    .sheet-panel {
+      width: 100%; max-width: 620px; height: 93vh; margin: 0 auto;
+      background: #0f1426; border-top: 2px solid rgba(250, 204, 21, 0.45);
+      border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .sheet-panel.warm {
+      background: #fdf6e3; color: #1f2937; border-top-color: #d97706;
+    }
+
+    .sheet-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 14px; background: #090c18; color: #fff; flex-shrink: 0;
+    }
+    .sh-title { font-size: 13.5px; font-weight: 900; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-btn {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .sh-btn.on { background: var(--gold); color: #090c18; border-color: var(--gold); }
+
+    .sheet-body {
+      flex: 1; overflow-y: auto; padding: 15px 15px calc(28px + env(safe-area-inset-bottom));
+      line-height: 1.65; font-size: 15px;
+    }
+
+    /* Story Reader Typography */
+    .rd-box {
+      background: #f6ecd1; border-left: 4px solid #d97706; border-radius: 0 11px 11px 0;
+      padding: 11px 13px; margin: 10px 0; color: #1f2937;
+    }
+    .rd-box.story { background: #eff6ff; border-left-color: #2563eb; }
+    .rd-box.trick { background: #ecfdf5; border-left-color: #059669; }
+    .rd-box.trap { background: #fef2f2; border-left-color: #dc2626; }
+    .rd-box.num { background: #f5f3ff; border-left-color: #7c3aed; }
+    .rd-box.dark { background: #12172b; color: #f8fafc; border-left-color: #ec4899; border-radius: 12px; }
+    .rd-h2 { font-size: 15.5px; font-weight: 900; color: #1e3a8a; margin: 14px 0 6px; }
+    .rd-list { padding-left: 19px; margin: 6px 0 10px; }
+    .rd-list li { margin-bottom: 6px; }
+    .rd-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+    .rd-table th, .rd-table td { border: 1px solid #d6c8a8; padding: 7px; text-align: left; }
+    .rd-table th { background: #f1e5c4; font-weight: 900; }
+
+    /* Dark Theme Inside Reader */
+    .sheet-panel.dark-rd { background: #0f172a; color: #e2e8f0; }
+    .sheet-panel.dark-rd .rd-box { background: #1e293b; color: #e2e8f0; }
+    .sheet-panel.dark-rd .rd-h2 { color: #60a5fa; }
+    .sheet-panel.dark-rd .rd-table th, .sheet-panel.dark-rd .rd-table td { border-color: #334155; }
+    .sheet-panel.dark-rd .rd-table th { background: #1e293b; }
+
+    /* Animated Diagrams CSS */
+    .svg-diagram-box { background: #fff; border: 1.5px solid #d6c8a8; border-radius: 12px; padding: 8px; margin: 11px 0; color: #1e293b; }
+    .svg-diagram-cap { font-size: 11px; font-weight: 900; color: #1e3a8a; text-align: center; margin-bottom: 4px; display: flex; justify-content: center; gap: 6px; }
+    .diag-live-pill { background: #dc2626; color: #fff; font-size: 8.5px; padding: 1px 5px; border-radius: 4px; }
+    .eng-svg { width: 100%; height: auto; display: block; }
+    .diag-hint { font-size: 10.5px; color: #475569; text-align: center; font-weight: 700; margin-top: 4px; }
+    .diag-tip-bar { margin-top: 6px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 800; }
+    .otto-slider-box { margin-top: 7px; background: #f1f5f9; padding: 8px 10px; border-radius: 9px; }
+    .otto-range { width: 100%; accent-color: #2563eb; }
+
+    @keyframes svgFlow { to { stroke-dashoffset: -28; } }
+    @keyframes svgSpin { to { transform: rotate(360deg); } }
+    @keyframes svgSpinRev { to { transform: rotate(-360deg); } }
+    @keyframes svgPiston { 0%, 100% { transform: translateY(-20px); } 50% { transform: translateY(18px); } }
+    @keyframes svgPulse { 0%, 100% { transform: scale(1); opacity: 0.28; } 50% { transform: scale(1.4); opacity: 0.08; } }
+    @keyframes svgRock { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(24deg); } }
+    @keyframes svgSpring { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.76); } }
+    @keyframes svgBreathe { 0%, 100% { transform: scaleX(0.92); } 50% { transform: scaleX(1.08); } }
+    .svg-flow { animation: svgFlow 1.1s linear infinite; }
+    .svg-spin { animation: svgSpin 2.4s linear infinite; }
+    .svg-spin-slow { animation: svgSpin 5s linear infinite; }
+    .svg-spin-rev { animation: svgSpinRev 3.4s linear infinite; }
+    .svg-piston { animation: svgPiston 1.3s ease-in-out infinite; }
+    .svg-pulse { animation: svgPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .svg-rock { animation: svgRock 2.2s ease-in-out infinite; }
+    .svg-spring { animation: svgSpring 1.6s ease-in-out infinite; }
+    .svg-breathe { animation: svgBreathe 2.2s ease-in-out infinite; }
+
+    /* MCQs */
+    .mcq-card { background: rgba(15,23,42,0.06); border: 1px solid #d6c8a8; border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+    .sheet-panel.dark-rd .mcq-card { background: #1e293b; border-color: #334155; }
+    .mcq-opt {
+      display: block; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px;
+      border-radius: 9px; border: 1.5px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .sheet-panel.dark-rd .mcq-opt { background: #0f172a; color: #f8fafc; border-color: #475569; }
+    .mcq-opt.ok { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
+    .mcq-opt.no { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+    .mcq-exp { display: none; margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(37,99,235,0.12); font-size: 12.5px; font-weight: 700; }
+    .mcq-exp.show { display: block; }
+
+    .mastery-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: #090c18; border-top: 1px solid var(--border); flex-shrink: 0;
+    }
+    .m-btn {
+      padding: 10px 5px; border-radius: 10px; border: none; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    }
+    .m-btn.g { background: #10b981; color: #022c22; }
+    .m-btn.y { background: #f59e0b; color: #080b16; }
+    .m-btn.r { background: #ef4444; color: #fff; }
+
+    /* Syllabus & Galti Copy Items inside Dark Sheet */
+    .search-in {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card-2); color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 10px; outline: none;
+    }
+    .s-group { background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .s-ghdr { padding: 11px 12px; font-weight: 900; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .s-glist { display: none; padding: 6px 8px 8px; border-top: 1px solid var(--border); }
+    .s-group.open .s-glist { display: block; }
+    .s-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 10px; background: var(--card-2); margin-bottom: 6px; cursor: pointer;
+    }
+    .s-item:last-child { margin-bottom: 0; }
+
+    /* ================= COMPACT MINI WIDGET MODE (?widget=1) ================= */
+    body.widget-mode {
+      padding: 10px; background: #080b16; display: flex; align-items: center; justify-content: center;
+    }
+    body.widget-mode .app-shell { display: none; }
+    #widgetView {
+      display: none; width: 100%; max-width: 390px;
+      background: linear-gradient(155deg, #162040, #0d1224);
+      border: 1.5px solid rgba(250, 204, 21, 0.55); border-radius: 20px; padding: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    body.widget-mode #widgetView { display: block; }
+
+    .toast {
+      position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top));
+      transform: translateX(-50%) translateY(-20px);
+      background: #090c18; border: 1.5px solid var(--gold); color: #fff;
+      padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.22s; z-index: 200; max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SINGLE MAIN SCREEN (100% AUTO-PILOT) ================= -->
+  <div class="app-shell">
+    <!-- Auto Date, Phase & Live Study Timer -->
+    <div class="top-strip">
+      <div class="date-phase">
+        <div class="dp-main">
+          <span id="todayDateTxt">📅 Today</span>
+          <span class="phase-chip" id="phaseDayChip">Day 1/90 • Phase 1</span>
+        </div>
+        <div class="dp-sub" id="streakSubTxt">🔥 1 Day Streak • Auto-Pilot ON</div>
+      </div>
+      <div class="live-timer-pill">
+        <div class="lt-lbl">⏱️ AUTO TIMER</div>
+        <div class="lt-val" id="liveTimerTxt">00m 00s</div>
+      </div>
+    </div>
+
+    <!-- Install PWA Bar -->
+    <div class="install-bar" id="installBar">
+      <span>📲 <b>Phone mein Install Karein</b> (100% Offline)</span>
+      <button type="button" id="installBtn">Install</button>
+    </div>
+
+    <!-- Compact Quick Drawer Buttons (All open right on this same screen!) -->
+    <div class="quick-row">
+      <button type="button" class="q-btn" id="openSyllabusBtn">
+        <span class="q-ico">📚</span><span>सिलेबस</span><span class="q-badge" id="qSylBadge">0/54</span>
+      </button>
+      <button type="button" class="q-btn" id="openMistakesBtn">
+        <span class="q-ico">📓</span><span>गलती कॉपी</span><span class="q-badge" id="qMisBadge">0 Qs</span>
+      </button>
+      <button type="button" class="q-btn" id="openMockBtn">
+        <span class="q-ico">📝</span><span>100-Q Mock</span><span class="q-badge">No -ve</span>
+      </button>
+      <button type="button" class="q-btn" id="openWidgetInfoBtn">
+        <span class="q-ico">📱</span><span>Widget</span><span class="q-badge">Mini Card</span>
+      </button>
+    </div>
+
+    <!-- 1-Tap Daily Hours Selector + Elastic Progress -->
+    <div class="goal-card">
+      <div class="goal-top">
+        <span class="goal-title">🎯 आज कितने घंटे पढ़ना है? (उतना ही काम मिलेगा)</span>
+        <span style="font-size:11px;font-weight:900;color:var(--gold);" id="todayTargetPct">0%</span>
+      </div>
+      <div class="goal-pills" id="goalPills">
+        <button type="button" class="g-pill" data-hr="1">😴 1 Hr</button>
+        <button type="button" class="g-pill" data-hr="2">🙂 2 Hr</button>
+        <button type="button" class="g-pill active" data-hr="3">🔥 3 Hr</button>
+        <button type="button" class="g-pill" data-hr="4">🚀 4 Hr</button>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="todayProgFill" style="width:2%;"></div></div>
+      <div class="prog-meta">
+        <span id="todaySlotsTxt">आज का लक्ष्य: 0 / 4 टॉपिक्स</span>
+        <span id="elasticEtaTxt" style="color:var(--cyan);">90-Day Plan ON</span>
+      </div>
+    </div>
+
+    <!-- Guilt-Free Game & Chill Pass (Auto-shows when today's goal completes!) -->
+    <div class="chill-pass" id="chillPassBox">
+      <div style="font-size:15px;font-weight:900;color:#6ee7b7;">🎮 GUILT-FREE GAMING &amp; CHILL PASS UNLOCKED!</div>
+      <div style="font-size:12px;color:#e2e8f0;margin-top:3px;">आज का कोटा पूरा! अब बिना टेंशन गेम खेलो, बढ़िया खाना खाओ और आराम करो — कल ऑटो-पायलट यहीं से आगे ले जाएगा।</div>
+    </div>
+
+    <!-- Auto-Opening Multi-Subject Dark Humour Coach -->
+    <div class="roast-box">
+      <div class="roast-hdr">
+        <span class="roast-lbl" id="roastMoodLbl">💀 AUTO-COACH REALITY CHECK</span>
+        <button type="button" class="roast-mini-btn" id="nextRoastBtn">🎲 नया डायलॉग</button>
+      </div>
+      <div class="roast-txt" id="roastTxt">लोड हो रहा है...</div>
+    </div>
+
+    <!-- THE SINGLE BIG SWIPEABLE AUTO-PILOT HERO CARD -->
+    <div class="hero-card" id="heroCard">
+      <div class="hero-top-tags">
+        <span class="reason-badge" id="heroReasonBadge">🚀 अगला ऑटो-स्टेप</span>
+        <span class="tier-badge" id="heroTierBadge">🔥 Tier 1</span>
+      </div>
+      <div class="hero-subj" id="heroSubjTxt">Power Plant Engineering</div>
+      <h1 class="hero-title" id="heroTitleTxt">Loading Topic...</h1>
+
+      <div class="story-preview">
+        <b class="st-tag">📖 कहानी में 30-सेकंड आसान समझ (Story Mode):</b>
+        <span id="heroStoryTxt">...</span>
+      </div>
+
+      <div class="hero-meme-mini" id="heroMemeTxt">💀 ...</div>
+
+      <div class="hero-cta-row">
+        <button type="button" class="btn-gold" id="heroReadBtn">📖 पूरा पढ़ो + डायग्राम</button>
+        <button type="button" class="btn-audio" id="heroSpeakBtn">🔊 बोलकर पढ़ाओ</button>
+      </div>
+
+      <div class="nav-slide-row">
+        <button type="button" class="slide-btn" id="prevCardBtn">‹ पिछला (रिवीज़न)</button>
+        <div class="slide-mid" id="cardPosTxt">Auto #1 • Swipe ‹ ›</div>
+        <button type="button" class="slide-btn" id="nextCardBtn">अगला ›</button>
+      </div>
+    </div>
+
+    <!-- Lazy Rescue & Backup Strip -->
+    <div class="forecast-strip">
+      <div id="forecastNote">💡 दिन मिस हो तो डबल मत करना — ऑटो-पायलट खुद एडजस्ट कर लेता है।</div>
+      <button type="button" class="lazy-btn" id="lazyRescueBtn">😴 मन नहीं है (5m)</button>
+    </div>
+  </div>
+
+  <!-- ================= COMPACT MINI WIDGET VIEW (?widget=1) ================= -->
+  <div id="widgetView">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:11px;font-weight:900;color:var(--gold);">⚡ MPPGCL AUTO-PILOT WIDGET</span>
+      <span style="font-size:11px;font-weight:900;color:#6ee7b7;" id="wTimerTxt">⏱️ 0m</span>
+    </div>
+    <div style="font-size:12.5px;font-weight:700;color:#fbcfe8;background:rgba(236,72,153,0.14);padding:8px 10px;border-radius:10px;margin-bottom:9px;line-height:1.4;" id="wRoastTxt">...</div>
+    <div style="font-size:10.5px;color:#7dd3fc;font-weight:800;" id="wSubjTxt">NEXT STEP</div>
+    <div style="font-size:15px;font-weight:900;color:#fff;margin:2px 0 10px;" id="wTopicTxt">...</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="btn-gold" style="padding:9px;font-size:12.5px;" id="wOpenFullBtn">📖 पूरा ऐप खोलो</button>
+      <button type="button" class="btn-audio" style="padding:9px;font-size:12.5px;" id="wSpeakBtn">🔊 सुनो</button>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-UP SHEET 1: FULL STORY READER ================= -->
+  <div class="sheet-bg" id="readerSheet">
+    <div class="sheet-panel warm" id="readerPanel">
+      <div class="sheet-hdr">
+        <button type="button" class="sh-btn" id="rdCloseBtn">✕ बंद</button>
+        <div class="sh-title" id="rdTitle">Topic</div>
+        <div style="display:flex;gap:5px;">
+          <button type="button" class="sh-btn" id="rdSpeakBtn">🔊 सुनो</button>
+          <button type="button" class="sh-btn" id="rdThemeBtn">🌙</button>
+        </div>
+      </div>
+      <div class="sheet-body" id="rdBody"></div>
+      <div class="mastery-bar">
+        <button type="button" class="m-btn g" data-rate="strong">🟢 समझ आ गया</button>
+        <button type="button" class="m-btn y" data-rate="medium">🟡 थोड़ा डाउट</button>
+        <button type="button" class="m-btn r" data-rate="weak">🔴 कठिन लगा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-UP SHEET 2: COMPLETE SYLLABUS ================= -->
+  <div class="sheet-bg" id="syllabusSheet">
+    <div class="sheet-panel">
+      <div class="sheet-hdr">
+        <button type="button" class="sh-btn" data-close-sheet>✕ बंद</button>
+        <div class="sh-title">📚 पूरा MPPGCL JE Mechanical सिलेबस (54 Topics)</div>
+      </div>
+      <div class="sheet-body">
+        <input type="text" class="search-in" id="sylSearch" placeholder="🔍 कोई भी टॉपिक खोजें (Boiler, SOM, TOM, MP GK)..." />
+        <div id="sylList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-UP SHEET 3: GALTI WALI COPY ================= -->
+  <div class="sheet-bg" id="mistakesSheet">
+    <div class="sheet-panel">
+      <div class="sheet-hdr">
+        <button type="button" class="sh-btn" data-close-sheet>✕ बंद</button>
+        <div class="sh-title">📓 ऑटो "गलती वाली कॉपी" (Phase 3 Goldmine)</div>
+      </div>
+      <div class="sheet-body" id="mistakesBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-UP SHEET 4: 100-Q SUNDAY MOCK ================= -->
+  <div class="sheet-bg" id="mockSheet">
+    <div class="sheet-panel">
+      <div class="sheet-hdr">
+        <button type="button" class="sh-btn" id="mockCloseBtn">✕ बंद</button>
+        <div class="sh-title" id="mockTitle">📝 MPPGCL 100-Q Mock (No -ve Marking)</div>
+        <span style="font-size:12px;font-weight:900;color:var(--gold);" id="mockTimerTxt">120:00</span>
+      </div>
+      <div class="sheet-body" id="mockBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= SLIDE-UP SHEET 5: WIDGET & BACKUP INFO ================= -->
+  <div class="sheet-bg" id="widgetSheet">
+    <div class="sheet-panel" style="height:auto;max-height:85vh;">
+      <div class="sheet-hdr">
+        <button type="button" class="sh-btn" data-close-sheet>✕ बंद</button>
+        <div class="sh-title">📱 Home-Screen Widget &amp; Backup</div>
+      </div>
+      <div class="sheet-body" style="font-size:13.5px;color:#e2e8f0;">
+        <div class="roast-box" style="margin-bottom:12px;">
+          <b>📱 Home-Screen Widget कैसे लगाएँ?</b><br/>
+          1) Android Chrome में इंस्टॉल किए गए <b>MPPGCL Pilot आइकन को 1 सेकंड दबाकर (Long-Press)</b> रखो — सीधे <b>"आज पढ़ो", "सुनो (Audio)", "गलती कॉपी"</b> के शॉर्टकट खुलेंगे!<br/>
+          2) अगर होम स्क्रीन पर लाइव कार्ड चाहिए, तो Play Store के किसी भी फ़्री <b>Web Widget</b> ऐप में नीचे दिया गया <b>Widget Link</b> पेस्ट कर दो — वहाँ सिर्फ़ कॉम्पैक्ट मिनी-विजेट दिखेगा!
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+          <button type="button" class="btn-gold" style="padding:10px;font-size:12.5px;" id="previewWidgetBtn">👁️ Widget Preview</button>
+          <button type="button" class="btn-audio" style="padding:10px;font-size:12.5px;" id="copyWidgetUrlBtn">📋 Widget Link Copy</button>
+        </div>
+        <div style="font-weight:900;color:var(--gold);margin-bottom:8px;">🛡️ पढ़ाई का डेटा बैकअप (JSON)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="slide-btn" id="exportBtn">⬇️ Backup Save</button>
+          <button type="button" class="slide-btn" id="importBtn">⬆️ Restore</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./diagrams.js"></script>
+  <script src="./syllabus-data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const SUBJECTS = window.MPPGCL_SUBJECTS || [];
+    const ROASTS = window.MPPGCL_DARK_ROASTS || {};
+    const STORE_KEY = 'mppgcl_autopilot_final_v1';
+    const REV_DAYS = [1, 3, 7, 21];
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function addDaysISO(iso, days) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+    function daysBetween(a, b) {
+      return Math.round((new Date(b) - new Date(a)) / 86400000);
+    }
+
+    function loadState() {
+      try { const r = localStorage.getItem(STORE_KEY); if (r) return JSON.parse(r); } catch (e) {}
+      const t = todayISO();
+      return {
+        startDate: t,
+        lastActiveDate: t,
+        streak: 1,
+        dailyGoalHrs: 3, // 1 | 2 | 3 | 4
+        studySecsByDay: {},
+        topicsDoneByDay: {},
+        topics: {}, // { id: { status:'strong'|'medium'|'weak', revStage:0, nextRev:'YYYY-MM-DD', lastSeen:'YYYY-MM-DD', views:0 } }
+        mistakes: [], // [{ key, topicId, topicTitle, q, opts, ans, exp }]
+        historyOrder: [], // recently studied topic IDs
+        readerDark: false
+      };
+    }
+
+    let S = loadState();
+    function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+    // Detect missed days & streak automatically!
+    const TODAY = todayISO();
+    let missedDays = 0;
+    if (S.lastActiveDate !== TODAY) {
+      const gap = daysBetween(S.lastActiveDate, TODAY);
+      if (gap === 1) S.streak = (S.streak || 1) + 1;
+      else if (gap > 1) { missedDays = gap - 1; S.streak = 1; }
+      S.lastActiveDate = TODAY;
+      save();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // Flatten all 54 topics in 10-15 Year Smart Interleaved Priority Queue (Tier 1 + Non-Tech -> Tier 2 -> Tier 3)
+    const ALL_FLAT = [];
+    const TOPIC_MAP = {};
+    SUBJECTS.forEach(s => {
+      (s.topics || []).forEach(t => {
+        const entry = { subject: s, topic: t };
+        ALL_FLAT.push(entry);
+        TOPIC_MAP[t.id] = entry;
+      });
+    });
+
+    function buildAutoQueue() {
+      const dueRevs = [];
+      const weaks = [];
+      const unreadT1 = [], unreadNT = [], unreadT2 = [], unreadT3 = [];
+      const doneList = [];
+
+      ALL_FLAT.forEach(item => {
+        const rec = S.topics[item.topic.id];
+        if (rec && rec.status) {
+          if (rec.status === 'weak') weaks.push({ ...item, reason: '🔴 समझ नहीं आया था — आज पक्का करो!', rCls: 'weak' });
+          else if (rec.nextRev && rec.nextRev <= TODAY) dueRevs.push({ ...item, reason: '🔁 Auto-Revision Due (1–3–7–21)', rCls: 'rev' });
+          else doneList.push({ ...item, reason: '✅ पहले पढ़ा हुआ (Review)', rCls: '' });
+        } else {
+          const tier = item.topic.tier;
+          if (tier === 'tier1') unreadT1.push({ ...item, reason: '🔥 High-Weightage (10–15 Yr Core)', rCls: '' });
+          else if (tier === 'nontech') unreadNT.push({ ...item, reason: '🎯 Easy Non-Tech Scoring', rCls: '' });
+          else if (tier === 'tier2') unreadT2.push({ ...item, reason: '⚡ Tier 2 Rank Booster', rCls: '' });
+          else unreadT3.push({ ...item, reason: '✅ Tier 3 Syllabus Topic', rCls: '' });
+        }
+      });
+
+      // Interleave Non-Tech after every 3 Technical topics so study never feels monotonous!
+      const unread = [];
+      let i1 = 0, iN = 0, i2 = 0, i3 = 0;
+      const techPool = [...unreadT1, ...unreadT2, ...unreadT3];
+      for (let k = 0; k < techPool.length; k++) {
+        unread.push(techPool[k]);
+        if ((k + 1) % 3 === 0 && iN < unreadNT.length) unread.push(unreadNT[iN++]);
+      }
+      while (iN < unreadNT.length) unread.push(unreadNT[iN++]);
+
+      // Build seamless deck: Previously studied items on the LEFT (for Prev review) -> Current Auto-Pilot items -> Rest
+      const activeQueue = [...weaks, ...dueRevs, ...unread];
+      return activeQueue.length ? activeQueue : doneList;
+    }
+
+    let deck = buildAutoQueue();
+    let deckIdx = 0;
+
+    // Also keep a combined view list so "‹ पिछला" can effortlessly look back at recently studied topics!
+    function getBrowseList() {
+      const recentIds = (S.historyOrder || []).slice(-10);
+      const prevItems = recentIds
+        .map(id => TOPIC_MAP[id])
+        .filter(Boolean)
+        .filter(it => !deck.length || it.topic.id !== deck[0].topic.id)
+        .map(it => ({ ...it, reason: '⏪ पहले पढ़ा हुआ (Revision / Doubt Clear)', rCls: 'rev' }));
+      return { list: [...prevItems, ...deck], startIdx: prevItems.length };
+    }
+
+    let browse = getBrowseList();
+    let curIdx = browse.startIdx;
+
+    function currentItem() {
+      if (!browse.list.length) return null;
+      curIdx = Math.max(0, Math.min(browse.list.length - 1, curIdx));
+      return browse.list[curIdx];
+    }
+
+    /* ================================================================
+       AUTOMATIC LIVE STUDY TIMER (ZERO BUTTON PRESS REQUIRED!)
+       ================================================================ */
+    let activeTimerOn = !document.hidden;
+    document.addEventListener('visibilitychange', () => {
+      activeTimerOn = !document.hidden;
+      if (document.hidden) save();
+    });
+
+    function fmtSecs(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    }
+
+    setInterval(() => {
+      if (!activeTimerOn) return;
+      S.studySecsByDay[TODAY] = (S.studySecsByDay[TODAY] || 0) + 1;
+      const secs = S.studySecsByDay[TODAY];
+      document.getElementById('liveTimerTxt').textContent = fmtSecs(secs);
+      document.getElementById('wTimerTxt').textContent = '⏱️ ' + fmtSecs(secs);
+      if (secs % 15 === 0) {
+        save();
+        updateGoalUI();
+      }
+    }, 1000);
+
+    /* ================================================================
+       HINDI AUDIO TEACHER ("बोलकर पढ़ाओ") — FULL AUTO VOICE
+       ================================================================ */
+    let isSpeaking = false;
+    function stopVoice() {
+      isSpeaking = false;
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById('heroSpeakBtn').classList.remove('playing');
+      document.getElementById('heroSpeakBtn').textContent = '🔊 बोलकर पढ़ाओ';
+      document.getElementById('rdSpeakBtn').classList.remove('on');
+      document.getElementById('rdSpeakBtn').textContent = '🔊 सुनो';
+      document.getElementById('wSpeakBtn').textContent = '🔊 सुनो';
+    }
+
+    function stripHtml(s) {
+      return String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function speakTopic(item) {
+      if (!item) return;
+      if (!('speechSynthesis' in window)) { toast('आपके ब्राउज़र में Voice Teacher उपलब्ध नहीं है'); return; }
+      if (isSpeaking) { stopVoice(); return; }
+      stopVoice();
+      const t = item.topic;
+      const fullSpeech = [
+        t.title.split('(')[0],
+        'आसान कहानी में समझें: ' + stripHtml(t.story),
+        'परिभाषा: ' + stripHtml(t.def),
+        t.trick ? 'याद रखने की देसी ट्रिक: ' + stripHtml(t.trick) : '',
+        (t.traps && t.traps[0]) ? 'एग्ज़ाम ट्रैप से बचें: ' + stripHtml(t.traps[0]) : '',
+        (t.examFacts && t.examFacts[0]) ? 'सीधा एग्ज़ाम पॉइंट: ' + stripHtml(t.examFacts[0]) : ''
+      ].filter(Boolean).join('। ');
+
+      const utt = new SpeechSynthesisUtterance(fullSpeech.slice(0, 2200));
+      const voices = window.speechSynthesis.getVoices() || [];
+      const v = voices.find(x => /hi[-_]?IN/i.test(x.lang)) || voices.find(x => /en[-_]?IN/i.test(x.lang));
+      if (v) utt.voice = v;
+      utt.lang = v ? v.lang : 'hi-IN';
+      utt.rate = 0.98;
+      isSpeaking = true;
+      document.getElementById('heroSpeakBtn').classList.add('playing');
+      document.getElementById('heroSpeakBtn').textContent = '⏹️ रोकें';
+      document.getElementById('rdSpeakBtn').classList.add('on');
+      document.getElementById('rdSpeakBtn').textContent = '⏹️ रोकें';
+      document.getElementById('wSpeakBtn').textContent = '⏹️ रोकें';
+      utt.onend = stopVoice;
+      utt.onerror = stopVoice;
+      window.speechSynthesis.speak(utt);
+    }
+
+    /* ================================================================
+       DARK HUMOUR CONTEXT-AWARE COACH
+       ================================================================ */
+    let currentRoastPool = [];
+    let roastIdx = 0;
+
+    function pickRoastPool() {
+      const hr = new Date().getHours();
+      const todayDone = (S.topicsDoneByDay[TODAY] || []).length;
+      const targetTopics = S.dailyGoalHrs + 1;
+      if (todayDone >= targetTopics) return { lbl: '🎮 CHILL PASS UNLOCKED', arr: ROASTS.done || [] };
+      if (missedDays > 0) return { lbl: `💀 ${missedDays} दिन बाद वापसी`, arr: ROASTS.missed || [] };
+      if (hr >= 5 && hr < 12) return { lbl: '☀️ MORNING DARK REALITY', arr: ROASTS.morning || [] };
+      if (hr >= 12 && hr < 17) return { lbl: '🌤️ AFTERNOON WAKE-UP', arr: ROASTS.afternoon || [] };
+      if (hr >= 17 && hr < 21) return { lbl: '🌆 EVENING REALITY CHECK', arr: ROASTS.evening || [] };
+      return { lbl: '🌙 NIGHT AUTO-COACH', arr: ROASTS.night || [] };
+    }
+
+    function renderRoast(forceNext) {
+      const info = pickRoastPool();
+      // Merge current time pool + all other subject roasts when clicking "नया डायलॉग"
+      if (forceNext) {
+        if (!currentRoastPool.length) {
+          currentRoastPool = [].concat(ROASTS.morning || [], ROASTS.afternoon || [], ROASTS.evening || [], ROASTS.night || []);
+        }
+        roastIdx = (roastIdx + 1) % currentRoastPool.length;
+        const txt = currentRoastPool[roastIdx];
+        document.getElementById('roastTxt').innerHTML = txt;
+        document.getElementById('wRoastTxt').innerHTML = txt;
+        return;
+      }
+      document.getElementById('roastMoodLbl').textContent = info.lbl;
+      const arr = info.arr.length ? info.arr : ['🔥 चल भाई, आज का 1 छोटा टॉपिक निपटा दे!'];
+      const chosen = arr[Math.floor(Math.random() * arr.length)];
+      document.getElementById('roastTxt').innerHTML = chosen;
+      document.getElementById('wRoastTxt').innerHTML = chosen;
+    }
+    document.getElementById('nextRoastBtn').addEventListener('click', () => renderRoast(true));
+
+    /* ================================================================
+       MAIN SINGLE-SCREEN RENDERER
+       ================================================================ */
+    function updateGoalUI() {
+      const hrs = S.dailyGoalHrs || 3;
+      const goalSecs = hrs * 3600;
+      const goalTopics = hrs + 1; // 1h -> 2 topics, 2h -> 3, 3h -> 4, 4h -> 5
+      const studiedSecs = S.studySecsByDay[TODAY] || 0;
+      const doneToday = (S.topicsDoneByDay[TODAY] || []).length;
+
+      const pct = Math.min(100, Math.round(Math.max((doneToday / goalTopics) * 100, (studiedSecs / goalSecs) * 100)));
+      document.getElementById('todayTargetPct').textContent = pct + '%';
+      document.getElementById('todayProgFill').style.width = Math.max(3, pct) + '%';
+      document.getElementById('todaySlotsTxt').textContent = `आज का लक्ष्य (${hrs}h): ${doneToday} / ${goalTopics} टॉपिक्स`;
+
+      // Elastic 90-Day Forecast (No Double Burden!)
+      const totalDone = Object.values(S.topics).filter(r => r && r.status).length;
+      const remaining = Math.max(0, ALL_FLAT.length - totalDone);
+      const pacePerDay = Math.max(1, Math.min(3, hrs * 0.8));
+      const estDaysToFinish = Math.ceil(remaining / pacePerDay);
+      const dayNum = Math.min(90, Math.max(1, daysBetween(S.startDate, TODAY) + 1));
+      const daysLeftIn90 = Math.max(1, 90 - dayNum);
+      const bufferDays = Math.max(0, daysLeftIn90 - estDaysToFinish);
+
+      document.getElementById('elasticEtaTxt').textContent = remaining === 0
+        ? '🏆 पूरा सिलेबस कंप्लीट!'
+        : `⚡ ~${estDaysToFinish} दिन में पूरा (${bufferDays}d बफ़र)`;
+
+      document.getElementById('chillPassBox').classList.toggle('show', doneToday >= goalTopics || studiedSecs >= goalSecs);
+      document.getElementById('qSylBadge').textContent = `${totalDone}/${ALL_FLAT.length}`;
+      document.getElementById('qMisBadge').textContent = `${(S.mistakes || []).length} Qs`;
+    }
+
+    function renderMainScreen() {
+      // Date, Day & Phase
+      const d = new Date();
+      const dateStr = d.toLocaleDateString('hi-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      const dayNum = Math.min(90, Math.max(1, daysBetween(S.startDate, TODAY) + 1));
+      const phase = dayNum <= 30 ? 'Phase 1: Basics' : (dayNum <= 60 ? 'Phase 2: PYQ+Mock' : 'Phase 3: Final Sprint');
+      document.getElementById('todayDateTxt').textContent = `📅 ${dateStr}`;
+      document.getElementById('phaseDayChip').textContent = `Day ${dayNum}/90 • ${phase}`;
+      document.getElementById('streakSubTxt').textContent = `🔥 ${S.streak || 1} Day Streak • 100% Auto-Pilot`;
+      document.getElementById('liveTimerTxt').textContent = fmtSecs(S.studySecsByDay[TODAY] || 0);
+
+      // Goal pills active state
+      document.querySelectorAll('#goalPills .g-pill').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.hr) === (S.dailyGoalHrs || 3));
+      });
+
+      updateGoalUI();
+
+      // Render Hero Card
+      const item = currentItem();
+      if (!item) return;
+      const t = item.topic, s = item.subject;
+      const rb = document.getElementById('heroReasonBadge');
+      rb.textContent = item.reason;
+      rb.className = 'reason-badge' + (item.rCls ? ' ' + item.rCls : '');
+      document.getElementById('heroTierBadge').textContent = t.priorityBadge || s.priorityBadge || '';
+      document.getElementById('heroSubjTxt').textContent = `${s.icon} ${s.name}`;
+      document.getElementById('heroTitleTxt').textContent = t.title;
+      document.getElementById('heroStoryTxt').innerHTML = t.story || t.def;
+      document.getElementById('heroMemeTxt').innerHTML = t.darkMeme || '';
+
+      document.getElementById('prevCardBtn').disabled = (curIdx <= 0);
+      document.getElementById('nextCardBtn').disabled = (curIdx >= browse.list.length - 1);
+      document.getElementById('cardPosTxt').textContent = `Card ${curIdx + 1} / ${browse.list.length} • Swipe ‹ ›`;
+
+      // Update Mini Widget View too
+      document.getElementById('wSubjTxt').textContent = `${s.icon} ${s.name.split('(')[0].trim()} • ${item.reason}`;
+      document.getElementById('wTopicTxt').textContent = t.title;
+    }
+
+    // Goal Selector Clicks
+    document.querySelectorAll('#goalPills .g-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        S.dailyGoalHrs = Number(btn.dataset.hr);
+        save();
+        renderMainScreen();
+        toast(`🎯 आज का प्लान ${S.dailyGoalHrs} घंटे के हिसाब से ऑटो-सेट!`);
+      });
+    });
+
+    // Swipe / Prev / Next Hero Card
+    function goPrev() { if (curIdx > 0) { stopVoice(); curIdx--; renderMainScreen(); } }
+    function goNext() { if (curIdx < browse.list.length - 1) { stopVoice(); curIdx++; renderMainScreen(); } }
+    document.getElementById('prevCardBtn').addEventListener('click', goPrev);
+    document.getElementById('nextCardBtn').addEventListener('click', goNext);
+
+    let touchX = 0, touchY = 0;
+    const heroCard = document.getElementById('heroCard');
+    heroCard.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }
+    }, { passive: true });
+    heroCard.addEventListener('touchend', e => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) goNext();
+        else goPrev();
+      }
+    }, { passive: true });
+
+    document.getElementById('heroSpeakBtn').addEventListener('click', () => speakTopic(currentItem()));
+    document.getElementById('wSpeakBtn').addEventListener('click', () => speakTopic(currentItem()));
+    document.getElementById('heroReadBtn').addEventListener('click', () => openReader(currentItem()));
+
+    // Lazy 5-Min Rescue Button
+    document.getElementById('lazyRescueBtn').addEventListener('click', () => {
+      const it = currentItem();
+      if (!it) return;
+      toast('😴 कोई बात नहीं! बस 3 मिनट कहानी सुनो — मैं बोलकर पढ़ाता हूँ!');
+      openReader(it);
+      setTimeout(() => speakTopic(it), 300);
+    });
+
+    /* ================================================================
+       SLIDE-UP STORY READER (STORY + ANIMATED DIAGRAM + STRICT NUMERICALS + PYQs)
+       ================================================================ */
+    let activeReadItem = null;
+    const readerSheet = document.getElementById('readerSheet');
+    const readerPanel = document.getElementById('readerPanel');
+
+    function applyReaderTheme() {
+      readerPanel.classList.toggle('dark-rd', !!S.readerDark);
+      readerPanel.classList.toggle('warm', !S.readerDark);
+      document.getElementById('rdThemeBtn').textContent = S.readerDark ? '☀️' : '🌙';
+    }
+    applyReaderTheme();
+
+    function openReader(item) {
+      if (!item) return;
+      stopVoice();
+      activeReadItem = item;
+      const t = item.topic, s = item.subject;
+
+      // Track in historyOrder for easy "‹ पिछला" review later
+      S.historyOrder = (S.historyOrder || []).filter(id => id !== t.id);
+      S.historyOrder.push(t.id);
+      if (S.historyOrder.length > 25) S.historyOrder.shift();
+      save();
+
+      document.getElementById('rdTitle').textContent = t.title;
+      const body = document.getElementById('rdBody');
+
+      let html = `
+        <div style="font-size:11px;font-weight:900;color:#d97706;margin-bottom:4px;">${s.icon} ${s.name} • ${t.priorityBadge || ''}</div>
+        <h2 style="margin:0 0 10px;font-size:19px;line-height:1.3;">${t.title}</h2>
+
+        <div class="rd-box story">
+          <b>📖 कहानी की तरह आसान समझ (Story Mode):</b><br/>${t.story}
+        </div>
+
+        <div class="rd-box dark">
+          <div style="font-size:10px;font-weight:900;color:#f472b6;margin-bottom:4px;">💀 DARK HUMOUR MEMORY SHOT</div>
+          <div style="font-weight:800;line-height:1.48;">${t.darkMeme || ''}</div>
+        </div>
+      `;
+
+      if (t.diagram && window.renderTopicDiagram) {
+        html += window.renderTopicDiagram(t.diagram);
+      }
+
+      html += `<div class="rd-box"><b>📌 सटीक परिभाषा (Definition):</b><br/>${t.def}</div>`;
+
+      if (t.points && t.points.length) {
+        html += `<div class="rd-h2">🔹 मुख्य बिंदु (पूरा सिलेबस — कुछ नहीं छूटेगा)</div><ul class="rd-list">${t.points.map(p => `<li>${p}</li>`).join('')}</ul>`;
+      }
+      if (t.trick) {
+        html += `<div class="rd-box trick"><b>🧠 याद रखने की देसी ट्रिक:</b><br/>${t.trick}</div>`;
+      }
+      if (t.formulas && t.formulas.length) {
+        html += `<div class="rd-box"><b>🧮 ज़रूरी फ़ॉर्मूले:</b>${t.formulaOnlyNote && !t.hasExamNumerical ? `<div style="font-size:11.5px;color:#b45309;font-weight:800;margin-top:3px;">${t.formulaOnlyNote}</div>` : ''}<ul class="rd-list" style="margin-bottom:0;">${t.formulas.map(f => `<li><b>${f}</b></li>`).join('')}</ul></div>`;
+      }
+
+      // STRICT MPPGCL EXAM-ONLY NUMERICALS!
+      if (t.numericals && t.numericals.length) {
+        html += `<div class="rd-h2">🧮 Exam-Only न्यूमेरिकल्स (जो MPPGCL में आते हैं)</div>`;
+        t.numericals.forEach((n, idx) => {
+          html += `<div class="rd-box num"><b>Q${idx + 1}. ${n.q}</b><div style="margin-top:5px;font-size:13.5px;"><b>दिया है:</b> ${n.given}<br/><b>सूत्र:</b> ${n.formula}<br/><b>हल:</b> ${n.sol}<br/><b style="color:#059669;">उत्तर: ${n.ans}</b></div></div>`;
+        });
+      } else if (t.formulaOnlyNote) {
+        html += `<div class="rd-box trick"><b>✅ Zero फ़ालतू गणित:</b> ${t.formulaOnlyNote}</div>`;
+      }
+
+      if (t.traps && t.traps.length) {
+        html += `<div class="rd-box trap"><b>🚨 Exam Trap Alerts (90% यहाँ फँसते हैं):</b><ul class="rd-list" style="margin-bottom:0;">${t.traps.map(tr => `<li>${tr}</li>`).join('')}</ul></div>`;
+      }
+      if (t.table && t.table.headers && t.table.rows) {
+        html += `<table class="rd-table"><thead><tr>${t.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      }
+      if (t.examFacts && t.examFacts.length) {
+        html += `<div class="rd-h2">🎯 सीधे MPPGCL / SSC JE One-Liners</div><ul class="rd-list">${t.examFacts.map(x => `<li>${x}</li>`).join('')}</ul>`;
+      }
+
+      // Quick PYQ Practice (auto-saves wrong answers into Galti Wali Copy!)
+      if (t.mcqs && t.mcqs.length) {
+        html += `<div class="rd-h2">✅ तुरंत PYQ चेक (गलत सवाल अपने आप 'गलती कॉपी' में सेव होगा)</div>`;
+        t.mcqs.forEach((m, mi) => {
+          html += `
+            <div class="mcq-card" data-mi="${mi}">
+              <div style="font-weight:800;margin-bottom:7px;">Q${mi + 1}. ${m.q}</div>
+              ${m.opts.map((o, oi) => `<button type="button" class="mcq-opt" data-oi="${oi}">${String.fromCharCode(65 + oi)}) ${o}</button>`).join('')}
+              <div class="mcq-exp">💡 <b>व्याख्या:</b> ${m.exp}</div>
+            </div>`;
+        });
+      }
+
+      body.innerHTML = html;
+      body.scrollTop = 0;
+      if (window.bindDiagramInteractions) window.bindDiagramInteractions(body);
+
+      body.querySelectorAll('.mcq-card').forEach(card => {
+        const m = t.mcqs[Number(card.dataset.mi)];
+        card.querySelectorAll('.mcq-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (card.dataset.done) return;
+            card.dataset.done = '1';
+            const chosen = Number(btn.dataset.oi);
+            if (chosen === m.ans) {
+              btn.classList.add('ok');
+              toast('🔥 सही जवाब! कटऑफ़ पक्की!');
+            } else {
+              btn.classList.add('no');
+              const rightBtn = card.querySelector(`.mcq-opt[data-oi="${m.ans}"]`);
+              if (rightBtn) rightBtn.classList.add('ok');
+              addMistake(t.id, t.title, m);
+              toast('📓 गलत हुआ — ऑटोमैटिक "गलती वाली कॉपी" में सेव!');
+            }
+            card.querySelector('.mcq-exp').classList.add('show');
+          });
+        });
+      });
+
+      readerSheet.classList.add('show');
+    }
+
+    function addMistake(topicId, topicTitle, mcq) {
+      const key = topicId + '::' + mcq.q.slice(0, 40);
+      if (!S.mistakes.some(x => x.key === key)) {
+        S.mistakes.push({ key, topicId, topicTitle, q: mcq.q, opts: mcq.opts, ans: mcq.ans, exp: mcq.exp });
+        save();
+        updateGoalUI();
+      }
+    }
+
+    document.getElementById('rdCloseBtn').addEventListener('click', () => { stopVoice(); readerSheet.classList.remove('show'); });
+    document.getElementById('rdSpeakBtn').addEventListener('click', () => speakTopic(activeReadItem));
+    document.getElementById('rdThemeBtn').addEventListener('click', () => { S.readerDark = !S.readerDark; save(); applyReaderTheme(); });
+
+    // Auto-Pilot Mastery Feedback -> Auto-Schedules Next Revision & Advances to Next Step!
+    document.querySelectorAll('.mastery-bar [data-rate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeReadItem) return;
+        const rate = btn.dataset.rate;
+        const tid = activeReadItem.topic.id;
+        const rec = S.topics[tid] || { status: '', revStage: 0, nextRev: '' };
+        rec.status = rate;
+        const nextDays = rate === 'weak' ? 1 : (rate === 'medium' ? 3 : REV_DAYS[Math.min(3, (rec.revStage || 0) + 1)]);
+        rec.revStage = rate === 'strong' ? Math.min(3, (rec.revStage || 0) + 1) : 0;
+        rec.nextRev = addDaysISO(TODAY, nextDays);
+        rec.lastSeen = TODAY;
+        S.topics[tid] = rec;
+
+        if (!S.topicsDoneByDay[TODAY]) S.topicsDoneByDay[TODAY] = [];
+        if (!S.topicsDoneByDay[TODAY].includes(tid)) S.topicsDoneByDay[TODAY].push(tid);
+        save();
+
+        stopVoice();
+        readerSheet.classList.remove('show');
+
+        // Rebuild Auto-Pilot queue and jump directly to next recommended step!
+        deck = buildAutoQueue();
+        browse = getBrowseList();
+        curIdx = browse.startIdx;
+        renderMainScreen();
+        renderRoast(false);
+
+        const msgs = {
+          strong: `🟢 बढ़िया! अगला ऑटो-रिवीज़न ${nextDays} दिन बाद सेट। अब अगला स्टेप देखो!`,
+          medium: `🟡 नोट कर लिया! 3 दिन बाद ऑटो-पायलट फिर रिवाइज़ करा देगा।`,
+          weak: `🔴 कोई टेंशन नहीं! कल के #1 स्लॉट में ये फिर आ जाएगा ताकि पक्का हो जाए!`
+        };
+        toast(msgs[rate]);
+      });
+    });
+
+    /* ================================================================
+       SLIDE-UP SHEET: COMPLETE SYLLABUS (54 TOPICS)
+       ================================================================ */
+    function renderSyllabusSheet() {
+      const q = document.getElementById('sylSearch').value.trim().toLowerCase();
+      const el = document.getElementById('sylList');
+      let html = '';
+
+      SUBJECTS.forEach((s, idx) => {
+        const ts = (s.topics || []).filter(t => !q || `${s.name} ${t.title} ${t.subtitle || ''}`.toLowerCase().includes(q));
+        if (!ts.length) return;
+        const doneCnt = (s.topics || []).filter(t => S.topics[t.id] && S.topics[t.id].status).length;
+        html += `
+          <div class="s-group ${q || idx === 0 ? 'open' : ''}">
+            <div class="s-ghdr">
+              <span>${s.icon} ${s.name.split('(')[0].trim()}</span>
+              <span style="font-size:11px;color:var(--cyan);">${doneCnt}/${s.topics.length} ▾</span>
+            </div>
+            <div class="s-glist">
+              ${ts.map((t, i) => {
+                const rec = S.topics[t.id] || {};
+                const ico = rec.status === 'strong' ? '🟢' : (rec.status === 'medium' ? '🟡' : (rec.status === 'weak' ? '🔴' : '⬜'));
+                return `
+                  <div class="s-item" data-stid="${t.id}">
+                    <div style="min-width:0;">
+                      <div style="font-size:13px;font-weight:800;color:#fff;">${i + 1}. ${t.title}</div>
+                      <div style="font-size:10.5px;color:var(--muted);">${t.hasExamNumerical ? '🧮 Exam Numericals' : '📘 Theory + Traps'} • ${t.estMin} min</div>
+                    </div>
+                    <span>${ico}</span>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      });
+
+      el.innerHTML = html || '<div style="text-align:center;color:var(--muted);padding:20px;">कोई टॉपिक नहीं मिला।</div>';
+      el.querySelectorAll('.s-ghdr').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+      el.querySelectorAll('[data-stid]').forEach(it => it.addEventListener('click', () => {
+        const entry = TOPIC_MAP[it.dataset.stid];
+        document.getElementById('syllabusSheet').classList.remove('show');
+        if (entry) openReader({ ...entry, reason: '📚 सिलेबस से चुना गया' });
+      }));
+    }
+
+    document.getElementById('openSyllabusBtn').addEventListener('click', () => {
+      renderSyllabusSheet();
+      document.getElementById('syllabusSheet').classList.add('show');
+    });
+    document.getElementById('sylSearch').addEventListener('input', renderSyllabusSheet);
+
+    /* ================================================================
+       SLIDE-UP SHEET: AUTO GALTI WALI COPY
+       ================================================================ */
+    function renderMistakesSheet() {
+      const body = document.getElementById('mistakesBody');
+      if (!S.mistakes || !S.mistakes.length) {
+        body.innerHTML = '<div style="text-align:center;padding:30px 10px;color:var(--muted);font-size:13.5px;">🎉 अभी आपकी गलती वाली कॉपी खाली है!<br/>जैसे ही किसी टॉपिक या Mock में कोई सवाल गलत होगा, वह अपने आप यहाँ सेव हो जाएगा।</div>';
+        return;
+      }
+      body.innerHTML = S.mistakes.map((m, idx) => `
+        <div class="s-group open" style="padding:12px;">
+          <div style="font-size:10.5px;color:var(--gold);font-weight:900;margin-bottom:4px;">📘 ${m.topicTitle.split('(')[0]}</div>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:6px;">Q${idx + 1}. ${m.q}</div>
+          <div style="font-size:12.5px;color:#6ee7b7;font-weight:800;margin-bottom:5px;">✅ सही उत्तर: ${String.fromCharCode(65 + m.ans)}) ${m.opts[m.ans]}</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-bottom:9px;">💡 ${m.exp}</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="slide-btn" style="flex:1;" data-rev-tid="${m.topicId}">📖 टॉपिक खोलो</button>
+            <button type="button" class="slide-btn" style="color:#6ee7b7;border-color:#10b981;" data-clr-mis="${idx}">✓ सुधर गया</button>
+          </div>
+        </div>
+      `).join('');
+
+      body.querySelectorAll('[data-rev-tid]').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('mistakesSheet').classList.remove('show');
+        const entry = TOPIC_MAP[b.dataset.revTid];
+        if (entry) openReader({ ...entry, reason: '📓 गलती सुधार रिवीज़न' });
+      }));
+      body.querySelectorAll('[data-clr-mis]').forEach(b => b.addEventListener('click', () => {
+        S.mistakes.splice(Number(b.dataset.clrMis), 1);
+        save(); updateGoalUI(); renderMistakesSheet();
+        toast('✅ शाबाश! गलती सुधार ली गई!');
+      }));
+    }
+
+    document.getElementById('openMistakesBtn').addEventListener('click', () => {
+      renderMistakesSheet();
+      document.getElementById('mistakesSheet').classList.add('show');
+    });
+
+    /* ================================================================
+       SLIDE-UP SHEET: 100-Q MPPGCL MOCK TEST (75 TECH + 25 NON-TECH, NO -VE)
+       ================================================================ */
+    let mockState = null, mockInt = null;
+    function stopMockTimer() { if (mockInt) { clearInterval(mockInt); mockInt = null; } }
+
+    function startMockTest() {
+      stopMockTimer();
+      const techQs = [], ntQs = [];
+      SUBJECTS.forEach(s => {
+        (s.topics || []).forEach(t => {
+          (t.mcqs || []).forEach(m => {
+            const obj = { ...m, subjId: s.id, subjName: s.name.split('(')[0].trim(), topicId: t.id, topicTitle: t.title };
+            if (s.category === 'tech') techQs.push(obj);
+            else ntQs.push(obj);
+          });
+        });
+      });
+      const shuf = arr => arr.sort(() => Math.random() - 0.5);
+      shuf(techQs); shuf(ntQs);
+      // Authentic 75 Tech + 25 Non-Tech ratio (up to available pool, max 100 Qs)
+      const selected = [...techQs.slice(0, 75), ...ntQs.slice(0, 25)];
+      if (selected.length < 100) {
+        const extra = techQs.slice(75, 75 + (100 - selected.length));
+        selected.push(...extra);
+      }
+
+      mockState = { qs: selected, idx: 0, answers: {}, secsLeft: 120 * 60, submitted: false };
+      document.getElementById('mockSheet').classList.add('show');
+      renderMockQ();
+
+      mockInt = setInterval(() => {
+        if (!mockState || mockState.submitted) return;
+        mockState.secsLeft--;
+        const m = String(Math.floor(mockState.secsLeft / 60)).padStart(2, '0');
+        const s = String(mockState.secsLeft % 60).padStart(2, '0');
+        document.getElementById('mockTimerTxt').textContent = `${m}:${s}`;
+        if (mockState.secsLeft <= 0) submitMock();
+      }, 1000);
+    }
+
+    function renderMockQ() {
+      const body = document.getElementById('mockBody');
+      if (mockState.submitted) return;
+      const q = mockState.qs[mockState.idx];
+      const chosen = mockState.answers[mockState.idx];
+      const answeredCnt = Object.keys(mockState.answers).length;
+
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:8px;">
+          <span>Q ${mockState.idx + 1} / ${mockState.qs.length} (${q.subjName})</span>
+          <span style="color:var(--gold);">Attempted: ${answeredCnt}</span>
+        </div>
+        <div style="font-size:15px;font-weight:900;margin-bottom:12px;line-height:1.45;">${q.q}</div>
+        ${q.opts.map((o, oi) => `
+          <button type="button" class="slide-btn" style="width:100%;text-align:left;margin-bottom:8px;padding:11px;${chosen === oi ? 'background:#1d4ed8;border-color:#60a5fa;color:#fff;' : ''}" data-moi="${oi}">
+            ${String.fromCharCode(65 + oi)}) ${o}
+          </button>`).join('')}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+          <button type="button" class="slide-btn" id="mkPrev" ${mockState.idx === 0 ? 'disabled' : ''}>‹ पिछला</button>
+          <button type="button" class="slide-btn" id="mkNext" ${mockState.idx === mockState.qs.length - 1 ? 'disabled' : ''}>अगला ›</button>
+        </div>
+        <button type="button" class="btn-gold" id="mkSubmit" style="margin-top:12px;">✅ Mock Submit &amp; Auto-Analyze</button>
+      `;
+
+      body.querySelectorAll('[data-moi]').forEach(b => b.addEventListener('click', () => {
+        mockState.answers[mockState.idx] = Number(b.dataset.moi);
+        renderMockQ();
+      }));
+      document.getElementById('mkPrev').addEventListener('click', () => { if (mockState.idx > 0) { mockState.idx--; renderMockQ(); } });
+      document.getElementById('mkNext').addEventListener('click', () => { if (mockState.idx < mockState.qs.length - 1) { mockState.idx++; renderMockQ(); } });
+      document.getElementById('mkSubmit').addEventListener('click', submitMock);
+    }
+
+    function submitMock() {
+      stopMockTimer();
+      mockState.submitted = true;
+      let right = 0, wrong = 0, skipped = 0;
+      const bySubj = {};
+
+      mockState.qs.forEach((q, idx) => {
+        if (!bySubj[q.subjName]) bySubj[q.subjName] = { ok: 0, tot: 0 };
+        bySubj[q.subjName].tot++;
+        const ch = mockState.answers[idx];
+        if (ch === undefined) skipped++;
+        else if (ch === q.ans) { right++; bySubj[q.subjName].ok++; }
+        else { wrong++; addMistake(q.topicId, q.topicTitle, q); }
+      });
+
+      const pct = Math.round((right / mockState.qs.length) * 100);
+      document.getElementById('mockBody').innerHTML = `
+        <div style="text-align:center;padding:10px 0 14px;">
+          <div style="font-size:44px;">${pct >= 75 ? '🏆🔥' : (pct >= 50 ? '⚡💪' : '💀📘')}</div>
+          <h2 style="margin:6px 0;color:var(--gold);">Score: ${right} / ${mockState.qs.length} (${pct}%)</h2>
+          <div style="font-size:12.5px;color:#cbd5e1;">✅ सही: ${right} • ❌ गलत: ${wrong} (गलती कॉपी में सेव!) • ⬜ छोड़े: ${skipped}</div>
+          <div style="font-size:11.5px;color:#f472b6;margin-top:5px;">याद रखो: MPPGCL में No Negative Marking है — एक भी सवाल खाली मत छोड़ना!</div>
+        </div>
+        <div style="font-weight:900;color:var(--cyan);margin-bottom:8px;">📊 Subject-Wise Analysis:</div>
+        ${Object.entries(bySubj).map(([sn, st]) => `
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--card-2);border-radius:9px;margin-bottom:6px;font-size:12.5px;font-weight:800;">
+            <span>${sn}</span>
+            <span style="color:${st.ok / st.tot >= 0.7 ? '#34d399' : '#fca5a5'};">${st.ok} / ${st.tot}</span>
+          </div>`).join('')}
+        <button type="button" class="btn-gold" style="margin-top:12px;" id="mkRestartBtn">🔄 नया Mock लगाओ</button>
+      `;
+      document.getElementById('mkRestartBtn').addEventListener('click', startMockTest);
+      updateGoalUI();
+    }
+
+    document.getElementById('openMockBtn').addEventListener('click', startMockTest);
+    document.getElementById('mockCloseBtn').addEventListener('click', () => {
+      stopMockTimer();
+      document.getElementById('mockSheet').classList.remove('show');
+    });
+
+    /* ================================================================
+       WIDGET MODE (?widget=1), BACKUP & SHEET CLOSE HANDLERS
+       ================================================================ */
+    document.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', () => {
+      b.closest('.sheet-bg').classList.remove('show');
+    }));
+
+    document.getElementById('openWidgetInfoBtn').addEventListener('click', () => {
+      document.getElementById('widgetSheet').classList.add('show');
+    });
+    document.getElementById('previewWidgetBtn').addEventListener('click', () => {
+      document.getElementById('widgetSheet').classList.remove('show');
+      document.body.classList.add('widget-mode');
+    });
+    document.getElementById('wOpenFullBtn').addEventListener('click', () => {
+      document.body.classList.remove('widget-mode');
+      if (window.location.search.includes('widget=1')) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    });
+    document.getElementById('copyWidgetUrlBtn').addEventListener('click', async () => {
+      const url = window.location.href.split('?')[0] + '?widget=1';
+      try { await navigator.clipboard.writeText(url); } catch (e) {}
+      toast('📋 Widget Link कॉपी हो गया!');
+    });
+
+    // Backup & Restore
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u; a.download = `mppgcl-autopilot-backup-${TODAY}.json`; a.click();
+      URL.revokeObjectURL(u);
+      toast('🛡️ Backup फ़ाइल सेव हो गई!');
+    });
+    const impIn = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => impIn.click());
+    impIn.addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (d && d.topics) {
+            S = { ...S, ...d }; save();
+            deck = buildAutoQueue(); browse = getBrowseList(); curIdx = browse.startIdx;
+            renderMainScreen(); toast('✅ Backup रिस्टोर हो गया!');
+          }
+        } catch (err) { toast('❌ गलत बैकअप फ़ाइल'); }
+        impIn.value = '';
+      };
+      r.readAsText(f);
+    });
+
+    // Service Worker & PWA Install
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    let dp = null;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; document.getElementById('installBar').classList.add('show'); });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!dp) return; dp.prompt(); await dp.userChoice;
+      document.getElementById('installBar').classList.remove('show'); dp = null;
+    });
+
+    // Boot & Handle URL Shortcuts (?widget=1, ?open=audio, ?open=mistakes, ?open=today)
+    renderRoast(false);
+    renderMainScreen();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('widget') === '1') {
+      document.body.classList.add('widget-mode');
+    } else if (params.get('open') === 'today') {
+      openReader(currentItem());
+    } else if (params.get('open') === 'audio') {
+      openReader(currentItem());
+      setTimeout(() => speakTopic(currentItem()), 350);
+    } else if (params.get('open') === 'mistakes') {
+      renderMistakesSheet();
+      document.getElementById('mistakesSheet').classList.add('show');
+    }
+  })();
+  </script>
+</body>
+</html>
